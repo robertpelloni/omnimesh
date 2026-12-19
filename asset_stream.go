@@ -9,6 +9,10 @@ import (
 
 // StreamAssetToMesh encodes and blasts a local image to all Go peers.
 func StreamAssetToMesh(name string, img image.Image) {
+	if img == nil {
+		log.Printf("OMNIMESH Go: StreamAssetToMesh [%s] skipped: nil image", name)
+		return
+	}
 	buf := new(bytes.Buffer)
 	png.Encode(buf, img)
 	

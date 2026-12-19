@@ -3,6 +3,7 @@ package net
 import (
 	"bytes"
 	"encoding/gob"
+	"errors"
 	"log"
 )
 
@@ -30,6 +31,9 @@ func TeleportState(obj interface{}) error {
 
 // HandleRemoteTeleport re-materializes a peer's memory state locally.
 func HandleRemoteTeleport(data []byte, target interface{}) error {
+	if target == nil {
+		return errors.New("omnimesh: HandleRemoteTeleport requires a non-nil target")
+	}
 	dec := gob.NewDecoder(bytes.NewReader(data))
 	return dec.Decode(target)
 }
