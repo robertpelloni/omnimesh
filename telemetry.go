@@ -3,6 +3,7 @@ package net
 import (
 	"log"
 	"runtime"
+	"sync"
 	"time"
 )
 
@@ -15,27 +16,37 @@ type NodeHealth struct {
 	Goroutines  int     `json:"goroutines"`
 }
 
+// collectNodeHealth samples the current runtime health. Split out from
+// StartPulse so the numbers are testable without running the pulse loop.
+func collectNodeHealth() NodeHealth {
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	return NodeHealth{
+		MemoryUsage: m.Alloc / 1024 / 1024, // MB
+		Goroutines:  runtime.NumGoroutine(),
+	}
+}
+
 // StartPulse broadcasts a NodeHealth snapshot to the mesh every 10 seconds.
-// It runs until the process exits; there is no stop handle yet.
-func StartPulse() {
+// The returned stop func halts the pulse and is safe to call more than once.
+// Callers that ignore the return get a pulse that runs until process exit.
+func StartPulse() (stop func()) {
+	done := make(chan struct{})
+	var once sync.Once
 	go func() {
 		for {
-			var m runtime.MemStats
-			runtime.ReadMemStats(&m)
-			
-			health := NodeHealth{
-				MemoryUsage: m.Alloc / 1024 / 1024, // MB
-				Goroutines:  runtime.NumGoroutine(),
-			}
-
 			payload := map[string]interface{}{
 				"type":    "node_health",
-				"content": health,
+				"content": collectNodeHealth(),
 			}
 			GetMeshNode().Broadcast(payload)
-			
 			log.Printf("OMNIPULSE Go: Biological stats broadcasted to Mesh.")
-			time.Sleep(10 * time.Second)
+			select {
+			case <-time.After(10 * time.Second):
+			case <-done:
+				return
+			}
 		}
 	}()
+	return func() { once.Do(func() { close(done) }) }
 }

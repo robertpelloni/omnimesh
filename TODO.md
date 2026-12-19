@@ -5,7 +5,6 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 ## Open
 
 - [ ] **Package name friction** — `package net` collides with stdlib. Alias is documented; consider `omnimesh` package rename at the first breaking window. (P3, needs Robert ruling)
-- [ ] **Test coverage tail** — `StartPulse` (needs a stop handle to test without leaking a goroutine), `ListenForPeers` (binds real UDP `:9999`), `CheckOrigin` hook (needs an upgrade round-trip) still lack direct tests. (P2)
 - [ ] **`NodeHealth.CPUUsage`** — documented reserved/always 0. Fill it (needs a sysinfo source/dependency) or drop it (JSON contract break). Dependency call is Robert's. (P2)
 
 ## Done
@@ -23,3 +22,4 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [x] **Test depth** — `failure_cases_test.go`: nil/empty/garbage inputs and gob encode/decode failures for `asset_stream.go`, `teleport.go`, `audio_sync.go`, `desktop_sync.go` (2026-12-19)
 - [x] **go.mod `go` directive** — bumped `1.26.1` → `1.27.5` to match the verified toolchain; build/vet/test re-green (2026-12-19)
 - [x] **API freeze hardening** — nil-image guard on `BroadcastFrame`; nil-receiver guards on `StartNode`/`Broadcast`/`StartBroadcasting`/`StopBroadcasting`/`ListenForPeers`/`BroadcastVoice`/`HandleRemoteVoice`; doc comment on every exported symbol (scan-verified) (2026-12-19)
+- [x] **Test coverage tail** — `api_coverage_test.go`: `collectNodeHealth`, `StartPulse` stop handle, `ListenForPeers` port-busy path, `defaultCheckOrigin` table, live WebSocket upgrade round-trip for the `CheckOrigin` hook (2026-12-19)

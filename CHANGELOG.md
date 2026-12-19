@@ -7,6 +7,7 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 ### Added
 - `.github/workflows/ci.yml` — CI on push/PR to `main`: `go build`, `go vet`, `go test`, and a `go mod tidy` drift check
 - `failure_cases_test.go` — failure/edge coverage for the sync/stream primitives: nil/empty/garbage inputs and gob encode/decode errors across `asset_stream.go`, `teleport.go`, `audio_sync.go`, `desktop_sync.go`
+- `api_coverage_test.go` — the coverage tail: `collectNodeHealth`, `StartPulse` stop handle, `ListenForPeers` port-busy path, `defaultCheckOrigin` table, and a live WebSocket upgrade round-trip proving the `CheckOrigin` gate is wired end to end
 
 ### Changed
 - `prompts.txt` updated to canonical builder prompt v3 (One UI by Default, Robert's Dec 18 2026 22:41 ruling); SHA-256 `33c2adec…` in lockstep with fleet `prompt-cycle.txt`
@@ -15,9 +16,10 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 - `BroadcastFrame` skips a nil image instead of panicking (parity with `StreamAssetToMesh`)
 - Nil-receiver guards on `StartNode`, `Broadcast`, `StartBroadcasting`, `StopBroadcasting`, `ListenForPeers`, `BroadcastVoice`, `HandleRemoteVoice` — matching the existing `IsRunning`/`PeerCount`/`IsBroadcasting` convention
 - Godoc comments on every exported symbol (types `MeshNode`, `DiscoveryBeacon`, `FrameShard`, `VideoFrame`, `NodeHealth`, `MemoryShard`, `VoiceMesh`, plus `GetMeshNode`/`GetVoiceMesh`/`Broadcast`); `NodeHealth.CPUUsage` documented reserved/always 0
+- `StartPulse` returns a stop func (idempotent; source-compatible for callers who ignore the return) and health sampling is extracted to `collectNodeHealth`
 
 ### Verified
-- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.143s) on Go 1.27.5; `go mod tidy` produces no content drift; case-sensitive scan shows no exported symbol without a doc comment
+- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.595s) on Go 1.27.5; `go mod tidy` produces no content drift; case-sensitive scan shows no exported symbol without a doc comment
 
 ## 0.1.0-alpha — 2026-12-18
 
