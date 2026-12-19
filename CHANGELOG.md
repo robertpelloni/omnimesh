@@ -2,6 +2,17 @@
 
 All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 
+## 0.1.0-alpha — 2026-12-19
+
+### Added
+- `.github/workflows/ci.yml` — CI on push/PR to `main`: `go build`, `go vet`, `go test`, and a `go mod tidy` drift check
+
+### Changed
+- `prompts.txt` updated to canonical builder prompt v3 (One UI by Default, Robert's Dec 18 2026 22:41 ruling); SHA-256 `33c2adec…` in lockstep with fleet `prompt-cycle.txt`
+
+### Verified
+- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.139s); `go mod tidy` produces no content drift
+
 ## 0.1.0-alpha — 2026-12-18
 
 ### Added

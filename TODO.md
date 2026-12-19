@@ -7,7 +7,6 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [ ] **Test depth** — `asset_stream.go`, `teleport.go`, `audio_sync.go`, `desktop_sync.go` have only happy-path or shared-suite coverage. Add failure cases (nil image, empty buffer, decode error). (P2)
 - [ ] **go.mod `go` directive** — still `1.26.1` from the split; local verify ran on 1.27.5. Bump deliberately and re-verify. (P2)
 - [ ] **Package name friction** — `package net` collides with stdlib. Alias is documented; consider `omnimesh` package rename at the first breaking window. (P3, needs Robert ruling)
-- [ ] **CI** — no GitHub Actions workflow. Add build+vet+test on push. (P2)
 
 ## Done
 
@@ -19,3 +18,5 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [x] Canonical builder prompt added (`prompts.txt`, matches fleet `prompt-cycle.txt`)
 - [x] **CheckOrigin lockdown** — same-hostname origin check by default (empty Origin allowed for non-browser peers), exported `CheckOrigin` hook for stricter deployments (2026-12-18)
 - [x] Builder-prompt transition recorded in fleet `report.md` (2026-12-18)
+- [x] **CI** — GitHub Actions workflow `.github/workflows/ci.yml`: build + vet + test + `go mod tidy` drift check on push/PR to `main` (2026-12-19)
+- [x] Builder prompt v3 (One UI by Default) adopted; `prompts.txt` locked to fleet `prompt-cycle.txt` SHA-256 `33c2adec…` (2026-12-19)
