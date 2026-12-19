@@ -19,6 +19,7 @@ Standalone-generic Go mesh networking library, split 2026-12-16 from BQt `intern
 
 ## Discovered
 
-- Build/test verified 2026-12-18 on Go 1.27.5 (`go build`, `go vet`, `go test ./...` all pass).
+- Canonical builder prompt v3 (Dec 18 2026 22:41, One UI by Default): SHA-256 `33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340`. In-repo `prompts.txt` and fleet `prompt-cycle.txt` both at these bytes as of 2026-12-19 (lockstep restored).
+- Build/test verified 2026-12-18 on Go 1.27.5 (`go build`, `go vet`, `go test ./...` all pass); re-verified green 2026-12-19.
 - `CheckOrigin` currently trusts all origins — known alpha gap (TODO P1).
 - Absolute PowerShell paths under `C:\Users\harshit\` are flaky from this harness; use relative paths from the repo.
