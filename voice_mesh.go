@@ -5,6 +5,7 @@ import (
 	"sync"
 )
 
+// VoiceMesh buffers per-peer PCM voice shards for local playback.
 type VoiceMesh struct {
 	mu           sync.RWMutex
 	localBuffer  []byte
@@ -16,6 +17,7 @@ var (
 	voiceOnce     sync.Once
 )
 
+// GetVoiceMesh returns the shared voice mesh.
 func GetVoiceMesh() *VoiceMesh {
 	voiceOnce.Do(func() {
 		voiceInstance = &VoiceMesh{
@@ -25,8 +27,11 @@ func GetVoiceMesh() *VoiceMesh {
 	return voiceInstance
 }
 
-// BroadcastVoice shacks local PCM data and sends it through the MeshNode.
+// BroadcastVoice sends local PCM data through the MeshNode.
 func (vm *VoiceMesh) BroadcastVoice(data []byte) {
+	if vm == nil {
+		return
+	}
 	mesh := GetMeshNode()
 	payload := map[string]interface{}{
 		"type": "voice_stream",
@@ -37,6 +42,9 @@ func (vm *VoiceMesh) BroadcastVoice(data []byte) {
 
 // HandleRemoteVoice reassembles incoming shards for local playback.
 func (vm *VoiceMesh) HandleRemoteVoice(peerID string, data []byte) {
+	if vm == nil {
+		return
+	}
 	vm.mu.Lock()
 	defer vm.mu.Unlock()
 	

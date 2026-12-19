@@ -52,6 +52,8 @@ var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool {
 // so cursor handling is injected by the consumer instead.
 var OnCursorUpdate func(deviceID string, x, y float64)
 
+// MeshNode is a peer-to-peer WebSocket mesh node. Use GetMeshNode for the
+// process-wide instance; the zero value is not usable as a live node.
 type MeshNode struct {
 	mu      sync.Mutex
 	peers   map[*websocket.Conn]bool
@@ -74,12 +76,16 @@ var (
 	nodeOnce     sync.Once
 )
 
+// GetMeshNode returns the process-wide mesh node.
 func GetMeshNode() *MeshNode {
 	nodeOnce.Do(func() { nodeInstance = &MeshNode{peers: make(map[*websocket.Conn]bool)} })
 	return nodeInstance
 }
 
 func (mn *MeshNode) StartNode(port string, spawnCallback func(string, string, f32.Point, f32.Point, bool), ledgerSync func(string, string)) {
+	if mn == nil {
+		return
+	}
 	// Guard: previously this registered on the global mux, so a second call
 	// panicked on a duplicate pattern. Now idempotent with a private mux.
 	mn.mu.Lock()
@@ -134,7 +140,12 @@ func (mn *MeshNode) PeerCount() int {
 	return len(mn.peers)
 }
 
+// Broadcast sends payload as JSON to every connected peer. Safe on a nil
+// node and with zero peers.
 func (mn *MeshNode) Broadcast(payload interface{}) {
+	if mn == nil {
+		return
+	}
 	mn.mu.Lock(); defer mn.mu.Unlock()
 	for peer := range mn.peers { peer.WriteJSON(payload) }
 }

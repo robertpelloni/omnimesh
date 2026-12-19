@@ -7,6 +7,8 @@ import (
 	"log"
 )
 
+// VideoFrame is a JPEG-encoded UI frame shard carried in "stream_shard"
+// payloads.
 type VideoFrame struct {
 	SourceID string `json:"source_id"`
 	Payload  []byte `json:"payload"`
@@ -14,6 +16,10 @@ type VideoFrame struct {
 
 // BroadcastFrame shards a local GPU buffer to the global mesh.
 func BroadcastFrame(sourceID string, img image.Image) {
+	if img == nil {
+		log.Printf("OMNISTREAM Go: BroadcastFrame [%s] skipped: nil image", sourceID)
+		return
+	}
 	buf := new(bytes.Buffer)
 	// High-speed, low-latency JPEG encoding natively in Go
 	jpeg.Encode(buf, img, &jpeg.Options{Quality: 60})

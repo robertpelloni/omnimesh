@@ -7,6 +7,8 @@ import (
 	"log"
 )
 
+// MemoryShard is a serialized heap fragment carried in "memory_teleport"
+// payloads.
 type MemoryShard struct {
 	Type    string
 	Payload []byte

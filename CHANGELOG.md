@@ -12,9 +12,12 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 - `prompts.txt` updated to canonical builder prompt v3 (One UI by Default, Robert's Dec 18 2026 22:41 ruling); SHA-256 `33c2adec…` in lockstep with fleet `prompt-cycle.txt`
 - `StreamAssetToMesh` skips a nil image instead of panicking; `HandleRemoteTeleport` rejects a nil target instead of silently discarding the payload
 - `go.mod` `go` directive bumped `1.26.1` → `1.27.5` (matches the verified toolchain; CI's `go-version-file` follows automatically)
+- `BroadcastFrame` skips a nil image instead of panicking (parity with `StreamAssetToMesh`)
+- Nil-receiver guards on `StartNode`, `Broadcast`, `StartBroadcasting`, `StopBroadcasting`, `ListenForPeers`, `BroadcastVoice`, `HandleRemoteVoice` — matching the existing `IsRunning`/`PeerCount`/`IsBroadcasting` convention
+- Godoc comments on every exported symbol (types `MeshNode`, `DiscoveryBeacon`, `FrameShard`, `VideoFrame`, `NodeHealth`, `MemoryShard`, `VoiceMesh`, plus `GetMeshNode`/`GetVoiceMesh`/`Broadcast`); `NodeHealth.CPUUsage` documented reserved/always 0
 
 ### Verified
-- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.109s) on Go 1.27.5; `go mod tidy` produces no content drift
+- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.143s) on Go 1.27.5; `go mod tidy` produces no content drift; case-sensitive scan shows no exported symbol without a doc comment
 
 ## 0.1.0-alpha — 2026-12-18
 

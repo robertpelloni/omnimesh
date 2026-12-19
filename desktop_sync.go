@@ -4,6 +4,8 @@ import (
 	"log"
 )
 
+// FrameShard is a window-capture fragment carried in "desktop_mirror"
+// payloads.
 type FrameShard struct {
 	WindowID string `json:"window_id"`
 	Data     []byte `json:"data"`

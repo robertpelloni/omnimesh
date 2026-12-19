@@ -8,6 +8,8 @@ import (
 	"time"
 )
 
+// DiscoveryBeacon announces this node on the LAN via UDP broadcast and
+// collects peers. Use GetDiscoveryBeacon for the process-wide instance.
 type DiscoveryBeacon struct {
 	Active bool
 
@@ -43,6 +45,9 @@ func (db *DiscoveryBeacon) IsBroadcasting() bool {
 // Idempotent: repeat calls while broadcasting are no-ops. A failed dial is
 // logged and leaves the beacon stopped instead of panicking on a nil conn.
 func (db *DiscoveryBeacon) StartBroadcasting(port int) {
+	if db == nil {
+		return
+	}
 	db.mu.Lock()
 	if db.broadcasting {
 		db.mu.Unlock()
@@ -76,6 +81,9 @@ func (db *DiscoveryBeacon) StartBroadcasting(port int) {
 
 // StopBroadcasting halts broadcasts and releases the socket.
 func (db *DiscoveryBeacon) StopBroadcasting() {
+	if db == nil {
+		return
+	}
 	db.mu.Lock()
 	defer db.mu.Unlock()
 	db.broadcasting = false
@@ -88,6 +96,9 @@ func (db *DiscoveryBeacon) StopBroadcasting() {
 
 // ListenForPeers captures remote beacons and adds them to our Mesh.
 func (db *DiscoveryBeacon) ListenForPeers() {
+	if db == nil {
+		return
+	}
 	addr, _ := net.ResolveUDPAddr("udp", ":9999")
 	conn, err := net.ListenUDP("udp", addr)
 	if err != nil || conn == nil {

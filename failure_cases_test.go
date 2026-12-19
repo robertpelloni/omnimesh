@@ -109,3 +109,28 @@ func TestHandleRemoteDesktop_EdgeInputs(t *testing.T) {
 	HandleRemoteDesktop("peer", "win", nil)
 	HandleRemoteDesktop("peer", "win", []byte{})
 }
+
+func TestBroadcastFrame_NilImage(t *testing.T) {
+	BroadcastFrame("src", nil)
+}
+
+// Nil receivers must be no-ops: the package convention is nil-safe exported
+// methods (IsRunning/PeerCount/IsBroadcasting already guard), and a v0.1 API
+// freeze requires that of every exported symbol.
+func TestNilReceiverGuards(t *testing.T) {
+	var mn *MeshNode
+	mn.StartNode("0", nil, nil)
+	mn.Broadcast(map[string]any{"type": "ping"})
+
+	var db *DiscoveryBeacon
+	db.StartBroadcasting(0)
+	db.StopBroadcasting()
+	db.ListenForPeers()
+	if db.IsBroadcasting() {
+		t.Fatal("nil beacon must not report broadcasting")
+	}
+
+	var vm *VoiceMesh
+	vm.BroadcastVoice([]byte{1})
+	vm.HandleRemoteVoice("peer", []byte{1})
+}
