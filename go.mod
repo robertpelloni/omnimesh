@@ -1,6 +1,6 @@
 module github.com/robertpelloni/omnimesh
 
-go 1.26.1
+go 1.27.5
 
 require (
 	gioui.org v0.9.0

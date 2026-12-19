@@ -4,7 +4,6 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 
 ## Open
 
-- [ ] **go.mod `go` directive** — still `1.26.1` from the split; local verify ran on 1.27.5. Bump deliberately and re-verify. (P2)
 - [ ] **Package name friction** — `package net` collides with stdlib. Alias is documented; consider `omnimesh` package rename at the first breaking window. (P3, needs Robert ruling)
 
 ## Done
@@ -20,3 +19,4 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [x] **CI** — GitHub Actions workflow `.github/workflows/ci.yml`: build + vet + test + `go mod tidy` drift check on push/PR to `main` (2026-12-19)
 - [x] Builder prompt v3 (One UI by Default) adopted; `prompts.txt` locked to fleet `prompt-cycle.txt` SHA-256 `33c2adec…` (2026-12-19)
 - [x] **Test depth** — `failure_cases_test.go`: nil/empty/garbage inputs and gob encode/decode failures for `asset_stream.go`, `teleport.go`, `audio_sync.go`, `desktop_sync.go` (2026-12-19)
+- [x] **go.mod `go` directive** — bumped `1.26.1` → `1.27.5` to match the verified toolchain; build/vet/test re-green (2026-12-19)
