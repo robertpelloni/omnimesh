@@ -5,7 +5,7 @@ Long-horizon milestones. Immediate work lives in `TODO.md`.
 ## Tier 1 — Core (near-term)
 
 - Stabilize the exported surface as a **v0.1 API freeze candidate**: every exported func documented, nil-safe, and covered by tests.
-  - 2026-12-19: documented + nil-safe across the whole exported surface (scan-verified). Test coverage is broad; the tail (`StartPulse`, `ListenForPeers`, `CheckOrigin` hook) is tracked in `TODO.md`.
+  - 2026-12-19: criteria met — documented + nil-safe (scan-verified) and covered, including a live WebSocket upgrade round-trip for the `CheckOrigin` gate. `NodeHealth.CPUUsage` stays reserved/0 pending Robert's dependency call (TODO).
 - Security baseline: configurable WebSocket `CheckOrigin`, optional peer allowlist hook.
   - 2026-12-19: `CheckOrigin` hook is in (same-hostname default). Peer allowlist hook still open.
 - CI on every push (build, vet, test, `go mod tidy` check). (done 2026-12-19 — `.github/workflows/ci.yml`)
