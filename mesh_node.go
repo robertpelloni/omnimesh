@@ -1,13 +1,49 @@
 package net
 
 import (
+	"net"
 	"net/http"
+	"net/url"
+	"strings"
 	"sync"
+
 	"gioui.org/f32"
 	"github.com/gorilla/websocket"
 )
 
-var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+// CheckOrigin decides whether a WebSocket upgrade's Origin is acceptable.
+// Default (nil) allows requests with no Origin (non-browser peers) and
+// same-hostname Origins (port ignored — local meshes often split HTTP and
+// WS across ports). Override for stricter deployments. Set to
+// func(*http.Request) bool { return true } to restore the old allow-all.
+var CheckOrigin func(r *http.Request) bool
+
+func defaultCheckOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return true
+	}
+	u, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	return strings.EqualFold(u.Hostname(), requestHostname(r.Host))
+}
+
+func requestHostname(hostport string) string {
+	h, _, err := net.SplitHostPort(hostport)
+	if err != nil {
+		return hostport
+	}
+	return h
+}
+
+var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool {
+	if CheckOrigin != nil {
+		return CheckOrigin(r)
+	}
+	return defaultCheckOrigin(r)
+}}
 
 // OnCursorUpdate, if set, receives "cursor" messages from peers
 // (deviceID is prefixed with "net-"). It replaces a direct call into an
@@ -15,7 +51,6 @@ var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { retu
 // a generic mesh library must not know about any app's input system,
 // so cursor handling is injected by the consumer instead.
 var OnCursorUpdate func(deviceID string, x, y float64)
-
 
 type MeshNode struct {
 	mu      sync.Mutex
