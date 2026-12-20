@@ -8,6 +8,8 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 - `.github/workflows/ci.yml` — CI on push/PR to `main`: `go build`, `go vet`, `go test`, and a `go mod tidy` drift check
 - `failure_cases_test.go` — failure/edge coverage for the sync/stream primitives: nil/empty/garbage inputs and gob encode/decode errors across `asset_stream.go`, `teleport.go`, `audio_sync.go`, `desktop_sync.go`
 - `api_coverage_test.go` — the coverage tail: `collectNodeHealth`, `StartPulse` stop handle, `ListenForPeers` port-busy path, `defaultCheckOrigin` table, and a live WebSocket upgrade round-trip proving the `CheckOrigin` gate is wired end to end
+- `examples/basic/main.go` — smallest outside-the-package consumer: node + beacon + one streamed asset + loopback `AllowPeer` + stoppable `StartPulse`. Compiles under `go build ./...`, so CI keeps the exported surface honest. Uses an import alias because the package name collides with stdlib `net`.
+- `AllowPeer func(*http.Request) bool` — optional peer allowlist hook, gate in front of the WebSocket upgrade (403 on refusal, no upgrade). Default nil admits every peer that passes `CheckOrigin`. Completes the Tier 1 security baseline.
 
 ### Changed
 - `prompts.txt` updated to canonical builder prompt v3 (One UI by Default, Robert's Dec 18 2026 22:41 ruling); SHA-256 `33c2adec…` in lockstep with fleet `prompt-cycle.txt`

@@ -18,6 +18,14 @@ import (
 // func(*http.Request) bool { return true } to restore the old allow-all.
 var CheckOrigin func(r *http.Request) bool
 
+// AllowPeer decides whether an incoming connection may join the mesh. It
+// runs after the Origin check and before the WebSocket upgrade. Default
+// (nil) admits every peer that passes CheckOrigin. Set to a func that
+// inspects r (remote address, headers, tokens) to enforce an allowlist;
+// the library does not know what a peer identity is, so the consumer
+// decides. Returning false yields 403 and no upgrade.
+var AllowPeer func(r *http.Request) bool
+
 func defaultCheckOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
@@ -100,16 +108,34 @@ func (mn *MeshNode) StartNode(port string, spawnCallback func(string, string, f3
 	}
 	mn.mu.Unlock()
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("/", mn.handler(ledgerSync))
+	go http.ListenAndServe(":"+port, mux)
+}
+
+// handler is the peer-facing HTTP surface: the allowlist gate, then the
+// WebSocket upgrade and message loop. Split out from StartNode so tests can
+// mount it on an ephemeral server without binding a fixed port.
+func (mn *MeshNode) handler(ledgerSync func(string, string)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if AllowPeer != nil && !AllowPeer(r) {
+			http.Error(w, "peer not allowed", http.StatusForbidden)
+			return
+		}
 		conn, err := upgrader.Upgrade(w, r, nil)
-		if err != nil { return }
-		mn.mu.Lock(); mn.peers[conn] = true; mn.mu.Unlock()
+		if err != nil {
+			return
+		}
+		mn.mu.Lock()
+		mn.peers[conn] = true
+		mn.mu.Unlock()
 		defer func() { mn.mu.Lock(); delete(mn.peers, conn); mn.mu.Unlock(); conn.Close() }()
 
 		for {
 			var msg map[string]interface{}
-			if err := conn.ReadJSON(&msg); err != nil { break }
-			
+			if err := conn.ReadJSON(&msg); err != nil {
+				break
+			}
+
 			// Comma-ok throughout: unchecked assertions on peer input used
 			// to panic the handler; main passes nil callbacks.
 			mType, _ := msg["type"].(string)
@@ -127,7 +153,6 @@ func (mn *MeshNode) StartNode(port string, spawnCallback func(string, string, f3
 			}
 		}
 	})
-	go http.ListenAndServe(":"+port, mux)
 }
 
 // PeerCount reports live mesh connections (dashboard Node Health readout).

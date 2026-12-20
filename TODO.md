@@ -23,3 +23,5 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [x] **go.mod `go` directive** — bumped `1.26.1` → `1.27.5` to match the verified toolchain; build/vet/test re-green (2026-12-19)
 - [x] **API freeze hardening** — nil-image guard on `BroadcastFrame`; nil-receiver guards on `StartNode`/`Broadcast`/`StartBroadcasting`/`StopBroadcasting`/`ListenForPeers`/`BroadcastVoice`/`HandleRemoteVoice`; doc comment on every exported symbol (scan-verified) (2026-12-19)
 - [x] **Test coverage tail** — `api_coverage_test.go`: `collectNodeHealth`, `StartPulse` stop handle, `ListenForPeers` port-busy path, `defaultCheckOrigin` table, live WebSocket upgrade round-trip for the `CheckOrigin` hook (2026-12-19)
+- [x] **Peer allowlist hook** — exported `AllowPeer func(*http.Request) bool`, gate in front of the upgrade (403 on refusal); handler extracted to `(*MeshNode).handler` so the gate is testable on an ephemeral server (2026-12-19)
+- [x] **Consumer example** — `examples/basic/main.go`: outside-the-package import (with the `net` alias friction shown honestly), starts a node, announces, streams one asset, loopback allowlist, stoppable pulse (2026-12-19)
