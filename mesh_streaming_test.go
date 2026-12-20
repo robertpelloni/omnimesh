@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"testing"
+	"time"
 )
 
 type sampleTeleportPayload struct {
@@ -93,9 +94,35 @@ func TestMeshStreaming_NodeHealth(t *testing.T) {
 		"content": health,
 	}
 
-	GetMeshNode().Broadcast(payload)
-
-	if health.CPUUsage != 12.5 || health.MemoryUsage != 256 || health.Goroutines != 18 {
-		t.Errorf("unexpected health stats: %+v", health)
+	// MemPipe proves the payload actually crosses the link — a zero-peer
+	// Broadcast is a no-op and would let this assert nothing (the old form
+	// checked the local struct was unchanged, which is always true).
+	mn := &MeshNode{peers: make(map[PeerLink]bool)}
+	a, b := MemPipe()
+	done := make(chan struct{})
+	go func() { mn.Attach(a, nil); close(done) }()
+	for i := 0; i < 200 && mn.PeerCount() == 0; i++ {
+		time.Sleep(time.Millisecond)
 	}
+
+	mn.Broadcast(payload)
+
+	var got map[string]interface{}
+	if err := b.ReadJSON(&got); err != nil {
+		t.Fatalf("expected peer to receive node_health, got %v", err)
+	}
+	if got["type"] != "node_health" {
+		t.Fatalf("unexpected message type: %v", got["type"])
+	}
+	content, ok := got["content"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("unexpected content shape: %T", got["content"])
+	}
+	// JSON field names come from NodeHealth's tags: cpu/ram/goroutines.
+	if content["ram"] != float64(256) || content["goroutines"] != float64(18) || content["cpu"] != 12.5 {
+		t.Fatalf("unexpected health stats: %+v", content)
+	}
+
+	b.Close()
+	<-done
 }
