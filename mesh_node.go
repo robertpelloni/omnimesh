@@ -19,7 +19,7 @@ import (
 var CheckOrigin func(r *http.Request) bool
 
 // AllowPeer decides whether an incoming connection may join the mesh. It
-// runs after the Origin check and before the WebSocket upgrade. Default
+// runs first — before both the Origin check and the WebSocket upgrade. Default
 // (nil) admits every peer that passes CheckOrigin. Set to a func that
 // inspects r (remote address, headers, tokens) to enforce an allowlist;
 // the library does not know what a peer identity is, so the consumer
