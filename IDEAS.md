@@ -4,7 +4,27 @@ Creative / aggressive architectural pivots and expansions. Parking lot — nothi
 
 ## Transport seam
 
-Abstract the WebSocket peer link behind a small `PeerLink` interface so an in-memory or QUIC transport can drop in for tests and future NAT work. Cheap to spike; would make mesh_streaming tests hermetic.
+Abstract the WebSocket peer link behind a small `PeerLink` interface so an in-memory or QUIC transport can drop in for tests and future NAT work. Cheap to spike; would make mesh_streaming tests hermetic. This is the prerequisite for the NAT spike below — without it, a second transport cannot be tried without rewriting `MeshNode`.
+
+## NAT traversal spike (2026-12-19 notes — no production claim)
+
+Vision lists full NAT traversal / production TURN as a **non-goal**. These notes exist to keep the option warm, not to schedule it.
+
+What exists today: WebSocket over TCP between peers, plus LAN-only UDP discovery (`255.255.255.255:9999`). Nothing crosses the public internet, and nothing traverses a NAT. That is the wall.
+
+The three pieces the industry uses, and how they map here:
+
+- **STUN** (RFC 5389) — ask a public server what your reflexive `ip:port` looks like. Gives a candidate, nothing more. Fails against symmetric NAT (each destination sees a different mapping).
+- **TURN** (RFC 5766) — relay through a public server when direct paths fail. Costs bandwidth on the operator; this is exactly the "production TURN" the vision excludes. A spike may use a free/public TURN to measure, never ship one.
+- **ICE** (RFC 8445) — gather candidates (host / server-reflexive / relay), pair them, connectivity-check, nominate the best path. What WebRTC runs. It assumes a UDP data path, which the current WebSocket transport is not.
+
+Honest options, in increasing cost:
+
+1. **Rendezvous + outbound-only.** Peers dial out to a known hub; the hub relays or brokers. Skips hole-punching entirely. Simplest, but re-centralizes (tension with the point of a mesh).
+2. **QUIC transport + ICE.** Make the transport seam real, add a QUIC `PeerLink`, run ICE over it. Real meshing across NATs. This is the only option that actually produces a peer-to-peer path, and it needs the seam first.
+3. **UDP hole-punching spike.** Measure what the LAN beacon's `:9999` UDP socket can do across one NAT — no ICE, just raw coordination. Cheap measurement, no production claim.
+
+A spike worth running is (3) first, then (2) only if (3) shows the deployment NATs are punchable. (1) is the fallback if they are not. Measure: success rate per NAT type, time-to-path, and whether the existing discovery beacon can carry the coordination messages. Until a real consumer needs cross-internet meshing, none of this gets built (see the re-rank rule).
 
 ## Presence layer
 

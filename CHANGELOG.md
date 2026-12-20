@@ -10,6 +10,8 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 - `api_coverage_test.go` — the coverage tail: `collectNodeHealth`, `StartPulse` stop handle, `ListenForPeers` port-busy path, `defaultCheckOrigin` table, and a live WebSocket upgrade round-trip proving the `CheckOrigin` gate is wired end to end
 - `examples/basic/main.go` — smallest outside-the-package consumer: node + beacon + one streamed asset + loopback `AllowPeer` + stoppable `StartPulse`. Compiles under `go build ./...`, so CI keeps the exported surface honest. Uses an import alias because the package name collides with stdlib `net`.
 - `AllowPeer func(*http.Request) bool` — optional peer allowlist hook, gate in front of the WebSocket upgrade (403 on refusal, no upgrade). Default nil admits every peer that passes `CheckOrigin`. Completes the Tier 1 security baseline.
+- `fuzz_test.go` — Go fuzz targets for the decoders that take untrusted peer bytes (`HandleRemoteTeleport` gob, `HandleRemoteAsset`, `HandleRemoteStream`). Invariant: never panic on arbitrary input. Seed corpus runs in CI via plain `go test`.
+- `IDEAS.md` NAT-traversal spike notes (2026-12-19): STUN/TURN/ICE mapped onto the current WebSocket + LAN-beacon shape, three cost-ordered options, measurement plan. No production claim — the build stays parked behind the roadmap's re-rank rule.
 
 ### Changed
 - `prompts.txt` updated to canonical builder prompt v3 (One UI by Default, Robert's Dec 18 2026 22:41 ruling); SHA-256 `33c2adec…` in lockstep with fleet `prompt-cycle.txt`
@@ -21,7 +23,7 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 - `StartPulse` returns a stop func (idempotent; source-compatible for callers who ignore the return) and health sampling is extracted to `collectNodeHealth`
 
 ### Verified
-- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.595s) on Go 1.27.5; `go mod tidy` produces no content drift; case-sensitive scan shows no exported symbol without a doc comment
+- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.130s) on Go 1.27.5; `go mod tidy` produces no content drift; case-sensitive scan shows no exported symbol without a doc comment. Fuzz: 721,519 executions of `FuzzHandleRemoteTeleport` in 20s, 0 panics, no crash corpus written.
 
 ## 0.1.0-alpha — 2026-12-18
 
