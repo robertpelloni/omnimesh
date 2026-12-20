@@ -18,7 +18,7 @@ Long-horizon milestones. Immediate work lives in `TODO.md`.
 ## Tier 3 — Long-horizon (never starve)
 
 - NAT-traversal spike (ICE/STUN notes, no production claim). (notes warm 2026-12-19 — `IDEAS.md` holds the STUN/TURN/ICE mapping and the measurement plan; the build itself stays parked behind the re-rank rule until a consumer needs cross-internet meshing)
-- Alternative transport seam (in-memory / QUIC) behind the same mesh API — exploratory only. (sketch in `IDEAS.md`; prerequisite for any NAT option that produces a real peer-to-peer path)
+- Alternative transport seam (in-memory / QUIC) behind the same mesh API — exploratory only. (spiked 2026-12-20 — `PeerLink` + `MemPipe` + `Attach` landed, hermetic tests green; QUIC implementation and link-establishment surface still open. Prerequisite for any NAT option that produces a real peer-to-peer path)
 - Fuzz targets for the untrusted decoders. (done 2026-12-19 — `fuzz_test.go`, 721k-exec hunt clean)
 - Multi-language bindings — only after the Go API is boring and stable.
 - Package rename (`net` → `omnimesh`) at a declared breaking window. (needs Robert)

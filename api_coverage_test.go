@@ -143,7 +143,7 @@ func TestCheckOriginHookIntegration(t *testing.T) {
 func TestAllowPeerHook(t *testing.T) {
 	newServer := func(t *testing.T) *httptest.Server {
 		t.Helper()
-		mn := &MeshNode{peers: make(map[*websocket.Conn]bool)}
+		mn := &MeshNode{peers: make(map[PeerLink]bool)}
 		srv := httptest.NewServer(mn.handler(nil))
 		t.Cleanup(srv.Close)
 		return srv

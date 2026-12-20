@@ -4,7 +4,9 @@ Creative / aggressive architectural pivots and expansions. Parking lot — nothi
 
 ## Transport seam
 
-Abstract the WebSocket peer link behind a small `PeerLink` interface so an in-memory or QUIC transport can drop in for tests and future NAT work. Cheap to spike; would make mesh_streaming tests hermetic. This is the prerequisite for the NAT spike below — without it, a second transport cannot be tried without rewriting `MeshNode`.
+**Spiked 2026-12-20** — `PeerLink` interface (`ReadJSON`/`WriteJSON`/`Close`) plus `MemPipe()`, an in-memory pair, landed in `peerlink.go`. `*websocket.Conn` satisfies the interface unchanged, and `(*MeshNode).Attach` runs the message loop on any `PeerLink`, so the WebSocket handler and an in-memory test peer share one code path. Hermetic proof: `peerlink_test.go` + `TestAttachBroadcastDelivery` / `TestAttachCursorDispatch` / `TestAttachLedgerSync` in `mesh_node_test.go` — broadcast delivery and both dispatch hooks verified with no sockets.
+
+The QUIC half is still a sketch: a QUIC `PeerLink` implementation and whatever dialing/accept surface the mesh needs to *establish* links without HTTP are not built. That is the prerequisite for option (2) in the NAT notes below — without it, a second transport cannot be tried without rewriting `MeshNode`. The message-loop seam is now real; the transport-establishment seam is not.
 
 ## NAT traversal spike (2026-12-19 notes — no production claim)
 

@@ -60,11 +60,13 @@ var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool {
 // so cursor handling is injected by the consumer instead.
 var OnCursorUpdate func(deviceID string, x, y float64)
 
-// MeshNode is a peer-to-peer WebSocket mesh node. Use GetMeshNode for the
+// MeshNode is a peer-to-peer mesh node. Use GetMeshNode for the
 // process-wide instance; the zero value is not usable as a live node.
+// Peers are PeerLinks — WebSocket by default, or anything else that
+// satisfies the interface (see MemPipe).
 type MeshNode struct {
 	mu      sync.Mutex
-	peers   map[*websocket.Conn]bool
+	peers   map[PeerLink]bool
 	started bool
 	port    string
 }
@@ -86,7 +88,7 @@ var (
 
 // GetMeshNode returns the process-wide mesh node.
 func GetMeshNode() *MeshNode {
-	nodeOnce.Do(func() { nodeInstance = &MeshNode{peers: make(map[*websocket.Conn]bool)} })
+	nodeOnce.Do(func() { nodeInstance = &MeshNode{peers: make(map[PeerLink]bool)} })
 	return nodeInstance
 }
 
@@ -104,7 +106,7 @@ func (mn *MeshNode) StartNode(port string, spawnCallback func(string, string, f3
 	mn.started = true
 	mn.port = port
 	if mn.peers == nil {
-		mn.peers = make(map[*websocket.Conn]bool)
+		mn.peers = make(map[PeerLink]bool)
 	}
 	mn.mu.Unlock()
 	mux := http.NewServeMux()
@@ -113,7 +115,7 @@ func (mn *MeshNode) StartNode(port string, spawnCallback func(string, string, f3
 }
 
 // handler is the peer-facing HTTP surface: the allowlist gate, then the
-// WebSocket upgrade and message loop. Split out from StartNode so tests can
+// WebSocket upgrade handed to Attach. Split out from StartNode so tests can
 // mount it on an ephemeral server without binding a fixed port.
 func (mn *MeshNode) handler(ledgerSync func(string, string)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -125,34 +127,46 @@ func (mn *MeshNode) handler(ledgerSync func(string, string)) http.Handler {
 		if err != nil {
 			return
 		}
-		mn.mu.Lock()
-		mn.peers[conn] = true
-		mn.mu.Unlock()
-		defer func() { mn.mu.Lock(); delete(mn.peers, conn); mn.mu.Unlock(); conn.Close() }()
-
-		for {
-			var msg map[string]interface{}
-			if err := conn.ReadJSON(&msg); err != nil {
-				break
-			}
-
-			// Comma-ok throughout: unchecked assertions on peer input used
-			// to panic the handler; main passes nil callbacks.
-			mType, _ := msg["type"].(string)
-			if mType == "cursor" {
-				dev, _ := msg["deviceId"].(string)
-				x, _ := msg["x"].(float64)
-				y, _ := msg["y"].(float64)
-				if OnCursorUpdate != nil {
-					OnCursorUpdate("net-"+dev, x, y)
-				}
-			} else if mType == "ledger_update" && ledgerSync != nil {
-				p, _ := msg["path"].(string)
-				c, _ := msg["content"].(string)
-				ledgerSync(p, c)
-			}
-		}
+		mn.Attach(conn, ledgerSync)
 	})
+}
+
+// Attach runs the peer message loop on link until the link fails, then
+// unregisters it and closes it. It blocks for the life of the link; callers
+// typically run it in a goroutine. The WebSocket handler calls it after the
+// upgrade, so *websocket.Conn is the default transport. Any PeerLink (see
+// MemPipe) can join the same mesh.
+func (mn *MeshNode) Attach(link PeerLink, ledgerSync func(string, string)) {
+	if mn == nil || link == nil {
+		return
+	}
+	mn.mu.Lock()
+	mn.peers[link] = true
+	mn.mu.Unlock()
+	defer func() { mn.mu.Lock(); delete(mn.peers, link); mn.mu.Unlock(); link.Close() }()
+
+	for {
+		var msg map[string]interface{}
+		if err := link.ReadJSON(&msg); err != nil {
+			break
+		}
+
+		// Comma-ok throughout: unchecked assertions on peer input used
+		// to panic the handler; main passes nil callbacks.
+		mType, _ := msg["type"].(string)
+		if mType == "cursor" {
+			dev, _ := msg["deviceId"].(string)
+			x, _ := msg["x"].(float64)
+			y, _ := msg["y"].(float64)
+			if OnCursorUpdate != nil {
+				OnCursorUpdate("net-"+dev, x, y)
+			}
+		} else if mType == "ledger_update" && ledgerSync != nil {
+			p, _ := msg["path"].(string)
+			c, _ := msg["content"].(string)
+			ledgerSync(p, c)
+		}
+	}
 }
 
 // PeerCount reports live mesh connections (dashboard Node Health readout).
