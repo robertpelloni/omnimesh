@@ -4,6 +4,7 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 
 ## Open
 
+- [ ] **GitHub Actions billing lock (P0, Robert-only)** — every CI run on `main` fails to start: "The job was not started because your account is locked due to a billing issue." Verified 2026-12-20 across all 8 pushed commits (`gh run list` + run annotations). The workflow file is fine; the account is blocked. Nothing runs until billing is resolved. T3 — never automatic.
 - [ ] **Package name friction** — `package net` collides with stdlib. Alias is documented; consider `omnimesh` package rename at the first breaking window. (P3, needs Robert ruling)
 - [ ] **`NodeHealth.CPUUsage`** — documented reserved/always 0. Fill it (needs a sysinfo source/dependency) or drop it (JSON contract break). Dependency call is Robert's. (P2)
 

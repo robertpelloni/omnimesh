@@ -7,7 +7,7 @@ Long-horizon milestones. Immediate work lives in `TODO.md`.
 - Stabilize the exported surface as a **v0.1 API freeze candidate**: every exported func documented, nil-safe, and covered by tests.
   - 2026-12-19: criteria met — documented + nil-safe (scan-verified) and covered, including a live WebSocket upgrade round-trip for the `CheckOrigin` gate. `NodeHealth.CPUUsage` stays reserved/0 pending Robert's dependency call (TODO).
 - Security baseline: configurable WebSocket `CheckOrigin`, optional peer allowlist hook. (done 2026-12-19 — `CheckOrigin` same-hostname default + `AllowPeer` pre-upgrade gate, both proven by live upgrade round-trips)
-- CI on every push (build, vet, test, `go mod tidy` check). (done 2026-12-19 — `.github/workflows/ci.yml`)
+- CI on every push (build, vet, test, `go mod tidy` check). (workflow landed 2026-12-19 — `.github/workflows/ci.yml` is in place, but **every run so far failed to start**: "account is locked due to a billing issue." Verified 2026-12-20 across all 8 pushed commits. CI is blocked on Robert's GitHub billing; local build/vet/test are the only live checks.)
 
 ## Tier 2 — Active supporting
 
