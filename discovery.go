@@ -8,8 +8,10 @@ import (
 	"time"
 )
 
-// DiscoveryBeacon announces this node on the LAN via UDP broadcast and
-// collects peers. Use GetDiscoveryBeacon for the process-wide instance.
+// DiscoveryBeacon announces this node on the LAN via UDP broadcast and logs
+// remote beacons it hears. It does not join discovered peers to the mesh —
+// ListenForPeers logs them, and the caller decides what to do. Use
+// GetDiscoveryBeacon for the process-wide instance.
 // Set Presence before StartBroadcasting to replace the built-in UDP beacon
 // with a pluggable strategy (see StaticPresence).
 type DiscoveryBeacon struct {
@@ -118,7 +120,11 @@ func (db *DiscoveryBeacon) StopBroadcasting() {
 	}
 }
 
-// ListenForPeers captures remote beacons and adds them to our Mesh.
+// ListenForPeers captures remote beacons and logs them. It does NOT add
+// them to the mesh — joining a discovered peer is the caller's job (dial it
+// and Attach). The reader goroutine exits when the socket closes or the
+// beacon goes inactive; StopBroadcasting alone does not close a listener
+// this method opened.
 func (db *DiscoveryBeacon) ListenForPeers() {
 	if db == nil {
 		return
