@@ -10,8 +10,14 @@ import (
 
 // DiscoveryBeacon announces this node on the LAN via UDP broadcast and
 // collects peers. Use GetDiscoveryBeacon for the process-wide instance.
+// Set Presence before StartBroadcasting to replace the built-in UDP beacon
+// with a pluggable strategy (see StaticPresence).
 type DiscoveryBeacon struct {
 	Active bool
+
+	// Presence, if set, replaces the built-in UDP broadcast. Nil keeps the
+	// default LAN UDP beacon on 255.255.255.255:9999.
+	Presence Presence
 
 	mu           sync.Mutex
 	broadcasting bool
@@ -36,6 +42,9 @@ func (db *DiscoveryBeacon) IsBroadcasting() bool {
 	if db == nil {
 		return false
 	}
+	if db.Presence != nil {
+		return db.Presence.IsRunning()
+	}
 	db.mu.Lock()
 	defer db.mu.Unlock()
 	return db.broadcasting
@@ -44,8 +53,16 @@ func (db *DiscoveryBeacon) IsBroadcasting() bool {
 // StartBroadcasting pings the network so other BQt nodes can find us.
 // Idempotent: repeat calls while broadcasting are no-ops. A failed dial is
 // logged and leaves the beacon stopped instead of panicking on a nil conn.
+// With Presence set this delegates to it and binds no socket.
 func (db *DiscoveryBeacon) StartBroadcasting(port int) {
 	if db == nil {
+		return
+	}
+	if db.Presence != nil {
+		db.Presence.Start(port)
+		db.mu.Lock()
+		db.Active = db.Presence.IsRunning()
+		db.mu.Unlock()
 		return
 	}
 	db.mu.Lock()
@@ -82,6 +99,13 @@ func (db *DiscoveryBeacon) StartBroadcasting(port int) {
 // StopBroadcasting halts broadcasts and releases the socket.
 func (db *DiscoveryBeacon) StopBroadcasting() {
 	if db == nil {
+		return
+	}
+	if db.Presence != nil {
+		db.Presence.Stop()
+		db.mu.Lock()
+		db.Active = false
+		db.mu.Unlock()
 		return
 	}
 	db.mu.Lock()

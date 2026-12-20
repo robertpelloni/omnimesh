@@ -7,13 +7,14 @@ All notable changes to OmniMesh. Version source of truth: `VERSION.md`.
 ### Added
 - `peerlink.go` — `PeerLink` interface (`ReadJSON`/`WriteJSON`/`Close`) and `MemPipe()`, a connected in-memory pair. `*websocket.Conn` satisfies the interface unchanged, so the WebSocket transport and an in-memory test peer share one message loop. `(*MeshNode).Attach` is the seam: it runs the loop on any `PeerLink`.
 - `peerlink_test.go` + hermetic cases in `mesh_node_test.go` — MemPipe round-trip, close-unblocks-peer, close-after-write drain semantics, and full Attach paths: broadcast delivery, `OnCursorUpdate` dispatch, ledger sync. All socket-free.
+- `presence.go` — `Presence` interface (`Start`/`Stop`/`IsRunning`) and `StaticPresence`, a socket-free list-based discovery strategy. `DiscoveryBeacon.Presence` injects it; nil keeps the LAN UDP beacon. `presence_test.go` covers the lifecycle and a beacon driven without binding `:9999`.
 
 ### Changed
 - `AllowPeer` godoc corrected: the hook runs **before** the Origin check and the WebSocket upgrade, not after. Comment-only; behavior in `becdb81` was already correct.
 - `MeshNode.peers` is now `map[PeerLink]bool` (was `map[*websocket.Conn]bool`).
 
 ### Verified
-- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.536s) on Go 1.27.5, including the new hermetic seam tests.
+- `go build ./...`, `go vet ./...`, `go test ./... -count=1` all pass (0.362s) on Go 1.27.5, including the new hermetic seam tests (`PeerLink`/`MemPipe` and `Presence`/`StaticPresence`).
 
 ## 0.1.0-alpha — 2026-12-19
 
