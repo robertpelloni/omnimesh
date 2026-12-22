@@ -32,7 +32,9 @@ A spike worth running is (3) first, then (2) only if (3) shows the deployment NA
 
 **Spiked 2026-12-20** — `Presence` interface (`Start`/`Stop`/`IsRunning`) plus `StaticPresence`, a socket-free list-based implementation, landed in `presence.go`. `DiscoveryBeacon` gains a `Presence` field: set it and `StartBroadcasting`/`StopBroadcasting`/`IsBroadcasting` delegate to it instead of binding UDP `:9999`. Nil keeps the existing LAN UDP beacon unchanged. Hermetic proof: `presence_test.go` — lifecycle, nil-safety, and a beacon driven by `StaticPresence` with no socket.
 
-Still open: a real `mDNS` presence and a UDP `Presence` implementation extracted from `DiscoveryBeacon`'s inline path (today the UDP code stays in the beacon and is only bypassed when `Presence` is set). The hook is real; the strategy zoo is not.
+**Extracted 2026-12-20** — the UDP path now lives in `UDPPresence` (`udp_presence.go`), pulled out of `DiscoveryBeacon`'s inline code; the beacon's default nil-`Presence` path delegates to it, so the behavior is unchanged and the seam has a real socket-backed implementation alongside `StaticPresence`. Hermetic proof: `udp_presence_test.go` (nil-safety, lifecycle, interface satisfaction, beacon delegation) with no `:9999` bind.
+
+Still open: a real `mDNS` presence. The hook is real; one strategy remains in the zoo.
 
 ## Optional fuzz targets
 

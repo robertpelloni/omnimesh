@@ -32,3 +32,4 @@ Immediate tasks and bug fixes. Long-horizon items live in `ROADMAP.md`.
 - [x] **`AllowPeer` godoc ordering fix** — comment claimed the hook runs after the Origin check; it actually runs before `upgrader.Upgrade` (where `CheckOrigin` lives). Comment-only (2026-12-20)
 - [x] **Hermetic `TestMeshStreaming_NodeHealth`** — was a tautology (local struct unchanged after a zero-peer Broadcast); now proves the `node_health` payload crosses a `MemPipe` link. JSON tags are `cpu`/`ram`/`goroutines` (2026-12-20)
 - [x] **Presence seam spike** — `Presence` interface + `StaticPresence` (socket-free) + `DiscoveryBeacon.Presence` injection; hermetic tests, no `:9999` bind (2026-12-20)
+- [x] **UDP `Presence` extraction** — `UDPPresence` in `udp_presence.go`, pulled out of `DiscoveryBeacon`'s inline path; beacon's nil-`Presence` default delegates to it. Hermetic tests, no `:9999` bind (2026-12-20)
