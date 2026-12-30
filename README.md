@@ -1,5 +1,8 @@
 # OmniMesh
 
+## Status — Dec 29, 2026
+
+**PAUSED — paused by declaration.** This project's fleet tab is one of the eight paused by declaration (Dec 2026). The extraction recorded below is complete and verified (Dec 16, 2026); the project is not under active development. Paused is a declared state, not abandonment.
 Generic peer-to-peer mesh networking in Go: a WebSocket mesh node with
 peer discovery, asset streaming, voice mesh, telemetry, and sync
 primitives. Standalone and minimal-assumption — it is not shaped around
@@ -47,10 +50,3 @@ node := net.GetMeshNode()
 net.OnCursorUpdate = func(deviceID string, x, y float64) { /* ... */ }
 node.StartNode("8081", nil, nil)
 ```
-
-## Status
-
-Alpha. Extracted 2026-12-16; build/test verification is reported in
-the split record, not assumed. The package name remains `net` (as in
-the source tree) — import it with an alias as above if it collides
-with the standard library in your code.
